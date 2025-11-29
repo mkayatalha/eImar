@@ -7,6 +7,10 @@ namespace eImar.Infrastructure.Data.SeedData
     {
         public static void Seed(ModelBuilder modelBuilder)
         {
+
+            modelBuilder.Entity<Role>().HasData(
+                new Role { Id = 1}
+            );
             // --- EKLENEN KISIM: Önce İnsan ve Kullanıcı Oluştur (Kritik!) ---
             modelBuilder.Entity<Person>().HasData(
                 new Person { Id = 1, Tc = "11111111111" } // Sahte bir TC
@@ -16,6 +20,10 @@ namespace eImar.Infrastructure.Data.SeedData
                 new WebUser { Id = 1, PersonId = 1 } // İşte o aranan 1 numaralı kullanıcı
             );
 
+            modelBuilder.Entity("RoleWebUser").HasData(
+                new { RolesId = 1, WebUsersId = 1 }
+            );
+                
             // 1. Process Definition
             modelBuilder.Entity<Process>().HasData(new Process { Id = 1, Title = "Bilgi Amaçlı İmar Durumu" });
 
@@ -27,11 +35,25 @@ namespace eImar.Infrastructure.Data.SeedData
 
             // 2. Role Definitions
             modelBuilder.Entity<ProcessRole>().HasData(
-                new ProcessRole { Id = 1, Name = "Vatandaş", ProcessId = 1 },
+                new ProcessRole { Id = 1, Name = "Vatandaş", ProcessId = 1,RoleId = 1},
                 new ProcessRole { Id = 2, Name = "Belediye Yetkilisi", ProcessId = 1 },
                 new ProcessRole { Id = 3, Name = "Raportör", ProcessId = 1 },
                 new ProcessRole { Id = 4, Name = "Kontrol", ProcessId = 1 },
                 new ProcessRole { Id = 5, Name = "Müdür", ProcessId = 1 }
+            );
+
+            // ProcessStepAuthorization tablosundaki ilişkiyi sabitliyoruz
+            modelBuilder.Entity<ProcessStepAuthorization>()
+                .HasOne(psa => psa.ProcessRole) // Bir Rolü var
+                .WithMany() // Rolün birden çok yetkisi olabilir
+                .HasForeignKey(psa => psa.ProcessRoleRef); // "Benim ProcessRoleRef alanımı kullan, yeni kolon (RoleId1) oluşturma!"
+
+            modelBuilder.Entity<ProcessStepAuthorization>().HasData(
+                new ProcessStepAuthorization { Id = 1, ProcessRoleRef = 1, Yetki = 1 }
+            );
+
+            modelBuilder.Entity("ProcessStepProcessStepAuthorization").HasData(
+                new { ProcessStepAuthorizationsId = 1, ProcessStepsId = 1 }
             );
 
             // 3. Step Definitions (ProcessStepTypeId = 1 yapıldı)
